@@ -19,9 +19,9 @@ encryption. `/__version__` reports `release: v5.3.3`, `version` stays `v3.4.27`.
   message, which a flooding peer never has to send. The `ws` override now
   requires `^8.23.0`, so a lockfile refresh cannot fall back to an affected
   release.
-- **The image runs Node.js 24.23.0.** v5.3.2 shipped 24.22.2, which predates the
-  [November 2026 Node.js security releases](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases)
-  (24.22.3). Most of those fixes are in the TLS and HTTP/2 servers, which Send
+- **The image runs Node.js 24.22.3**, the
+  [November 2026 Node.js security release](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases).
+  v5.3.2 shipped 24.22.2, which predates it. Most of those fixes are in the TLS and HTTP/2 servers, which Send
   does not use since it serves plain HTTP/1.1 behind a reverse proxy. The HTTP
   parser fix (CVE-2026-123864) and the llhttp 9.4.4 update do apply. Both build
   stages move to the new `node:24-alpine3.24` digest, which also brings the base
