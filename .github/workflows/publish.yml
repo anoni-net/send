@@ -292,7 +292,7 @@ jobs:
       # 4) Sign the manifest list by digest, keyless (Sigstore + GitHub OIDC).
       #    Signing the list covers every architecture under it.
       - name: Install cosign
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           # v4 installs cosign v3 by default, a major tool jump in the one step
           # the whole verification story rests on, and it only runs at publish
