@@ -11,6 +11,16 @@ import Zip from './zip';
 import { basename } from 'path';
 import { create as contentDisposition } from 'content-disposition';
 
+// content-disposition 2 stopped reducing the filename to its last path
+// segment. The name comes from the uploader's encrypted metadata, and a client
+// other than ours can put a `/` in it, so do that here: the download is named
+// after the last segment, as it was before. A metadata without a name gives a
+// bare `attachment` header, and the browser picks the name, as before too;
+// basename() would throw on it.
+function downloadName(filename) {
+  return typeof filename === 'string' ? basename(filename) : filename;
+}
+
 const map = new Map();
 // The map is shared by every tab on this origin and lives as long as the worker
 // does, so an entry that is never removed is retained for the whole session.
@@ -102,11 +112,7 @@ async function decryptStream(id) {
     );
 
     const headers = {
-      // content-disposition 2 stopped reducing the name to its last path
-      // segment. The filename comes from the uploader's metadata, and a client
-      // other than ours can put a `/` in it, so keep doing that here: the
-      // download is named after the last segment, as it was before.
-      'Content-Disposition': contentDisposition(basename(file.filename)),
+      'Content-Disposition': contentDisposition(downloadName(file.filename)),
       'Content-Type': type,
       'Content-Length': size
     };
