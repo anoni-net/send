@@ -391,6 +391,9 @@ select {
 }
 }
 
+/* End of @layer components. The rules above are not indented under it. A rule
+ * added below this point sits outside every layer and overrides all utilities. */
+
 /* @utility generates responsive and state variants for the classes actually
  * used (e.g. `md:shadow-big`, `focus:outline`). */
 @utility shadow-light {
