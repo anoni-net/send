@@ -43,8 +43,9 @@ All in [#178](https://github.com/anoni-net/send/pull/178):
   only on newer major lines those tools do not accept yet. Stage two of
   [#177](https://github.com/anoni-net/send/issues/177) revisits them.
 
-`dist/` is byte-identical to v5.3.3 apart from `version.json`, which carries the
-commit and release.
+`dist/` is byte-identical to v5.3.3 apart from `version.json` and
+`serviceWorker.js`. Both differ only by the release string: `version.json`
+reports it, and the service worker names its cache after it.
 
 ### v5.3.3 (2026/12/03)
 
