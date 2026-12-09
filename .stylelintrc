@@ -4,3 +4,7 @@ plugins:
 rules:
   plugin/no-unsupported-browser-features: [true, {severity: warning}]
   at-rule-no-unknown: null
+  # stylelint 18 checks the prelude of known at-rules against the CSS grammar,
+  # and Tailwind's `@apply <classes>` is not CSS. Tailwind expands it at build
+  # time.
+  at-rule-prelude-no-invalid: [true, {ignoreAtRules: [apply]}]
