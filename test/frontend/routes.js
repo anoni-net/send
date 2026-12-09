@@ -18,12 +18,17 @@ module.exports = function(app) {
             <link rel="stylesheet" type="text/css" href="/mocha.css" />
             <script src="/mocha.js"></script>
             <script>
+              // mocha 12's reporters are ES classes, which cannot be called
+              // with .call(this). The HTML reporter renders the page; a JSON
+              // reporter on the same runner fills runner.testResults, which
+              // test/frontend/runner.js reads.
               const reporters = mocha.constructor.reporters;
-              function Combo(runner) {
-                reporters.HTML.call(this, runner);
-                reporters.JSON.call(this, runner);
+              class Combo extends reporters.HTML {
+                constructor(runner, options) {
+                  super(runner, options);
+                  new reporters.JSON(runner, options);
+                }
               }
-              Object.setPrototypeOf(Combo.prototype, reporters.HTML.prototype);
               mocha.setup({
                 ui: 'bdd',
                 reporter: Combo,
