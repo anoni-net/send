@@ -9,7 +9,7 @@ const express = require('express');
 const devRoutes = require('../../server/bin/test');
 const app = express();
 
-// webpack-dev-middleware v7 holds requests until the bundle is compiled, so the
+// webpack-dev-middleware v8 holds requests until the bundle is compiled, so the
 // page load below waits for the build. (The /test bundle needs FRONTEND_TESTS=1.)
 const wpm = middleware(webpack(config(null, { mode: 'development' })));
 app.use(wpm);

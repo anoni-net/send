@@ -13,11 +13,10 @@ const options = {
 if (process.env.NODE_ENV === 'development') {
   options.map = { inline: true };
 } else {
-  options.plugins.push(
-    require('cssnano')({
-      preset: 'default'
-    })
-  );
+  // cssnano 10 runs its default preset when none is given, and no longer
+  // accepts preset: 'default'. It takes the targets from the browserslist file
+  // at the repository root, like Babel and postcss-preset-env.
+  options.plugins.push(require('cssnano')());
 }
 
 module.exports = options;

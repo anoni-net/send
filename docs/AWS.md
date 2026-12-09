@@ -77,7 +77,9 @@ This document describes how to do a deployment of Send in AWS
 ## Software requirements
 
 * Git
-* NodeJS 22 or newer (see `engines` in [package.json](../package.json))
+* NodeJS 22.22.3 or newer on the 22 line, 24.15.0 or newer on the 24 line, or
+  26 and later (see `engines` in [package.json](../package.json); the build tools
+  need it)
 * Local Redis server
 
 ### Install required packages
@@ -87,7 +89,7 @@ sudo apt update
 sudo apt install -y ca-certificates curl git redis-server telnet
 ```
 
-Check the `nodejs` version your Ubuntu release ships. If it is older than 22,
+Check the `nodejs` version your Ubuntu release ships. If it is older than that,
 install a current one following the
 [NodeSource instructions](https://github.com/nodesource/distributions), which
 are kept up to date for each release and use a signed keyring rather than the

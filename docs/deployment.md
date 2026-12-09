@@ -2,7 +2,8 @@
 
 This document describes how to do a full deployment of Send on your own Linux server. You will need:
 
-* NodeJS 22 or newer, and npm
+* NodeJS 22.22.3 or newer on the 22 line, 24.15.0 or newer on the 24 line, or
+  26 and later (see `engines` in [package.json](../package.json)), and npm
 * A redis server. Send keeps all file metadata and every expiry TTL in redis and
   will not start without one
 * Git
@@ -16,7 +17,7 @@ sudo apt install git apache2 redis-server telnet
 ```
 
 Check what `nodejs` your distribution ships before installing it from the
-archive: several stable releases still carry a version older than 22. If it is
+archive: several stable releases still carry an older version. If it is
 too old, install a current one from [NodeSource](https://github.com/nodesource/distributions)
 or [nvm](https://github.com/nvm-sh/nvm) instead.
 
