@@ -8,3 +8,5 @@ rules:
   # and Tailwind's `@apply <classes>` is not CSS. Tailwind expands it at build
   # time.
   at-rule-prelude-no-invalid: [true, {ignoreAtRules: [apply]}]
+  # Tailwind resolves `@import 'tailwindcss'` as a package name, not a URL.
+  import-notation: string

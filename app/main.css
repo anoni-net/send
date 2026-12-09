@@ -1,11 +1,58 @@
-@tailwind base;
+/* Tailwind 4 reads the theme from tailwind.config.js through @config. It scans
+ * only the sources listed here: source(none) turns off its automatic
+ * detection, which would otherwise depend on what else is in the checkout or
+ * the Docker build context. server/layout.js holds the <noscript> block. */
+@import 'tailwindcss' source(none);
 
-html {
-  line-height: 1.15;
+@config '../tailwind.config.js';
+
+@source './**/*.js';
+@source '../server/layout.js';
+
+/* Tailwind 3 applied `hover:` on any device. Tailwind 4 limits it to
+ * `@media (hover: hover)`; keep the old behaviour. */
+@custom-variant hover (&:hover);
+
+/* Tailwind 4 puts preflight, components and utilities in cascade layers, and
+ * CSS outside a layer beats every layer. The rules below sit in the layer that
+ * matches where they stood between the Tailwind 3 directives, so utilities
+ * still override them. */
+@layer base {
+  html {
+    line-height: 1.15;
+  }
+
+  /* Tailwind 3 preflight that Tailwind 4 changed: buttons get the pointer
+   * cursor, text fields keep the browser's background and the grey
+   * placeholder, and only buttons are made transparent. Tailwind 4 also zeroes
+   * every element's padding, which reaches <option> in the expiry selects. */
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: default;
+  }
+
+  input:where(:not([type='button'], [type='reset'], [type='submit'])),
+  select,
+  optgroup,
+  textarea {
+    background-color: revert;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  option {
+    padding: revert;
+  }
 }
 
-@tailwind components;
-
+@layer components {
 :not(input) {
   user-select: none;
 }
@@ -281,7 +328,7 @@ select {
   background-repeat: no-repeat;
 }
 
-@screen md {
+@media (width >= 768px) {
   .main-header img {
     height: 48px;
     width: auto;
@@ -299,7 +346,7 @@ select {
   }
 }
 
-@screen dark {
+@media (prefers-color-scheme: dark) {
   body {
     @apply text-grey-10;
 
@@ -335,32 +382,39 @@ select {
     @apply bg-grey-90;
   }
 
-  @screen md {
+  @media (width >= 768px) {
     .main > section {
       @apply border-default;
       @apply border-grey-80;
     }
   }
 }
+}
 
-@tailwind utilities;
+/* @utility generates responsive and state variants for the classes actually
+ * used (e.g. `md:shadow-big`, `focus:outline`). */
+@utility shadow-light {
+  box-shadow: 0 0 8px 0 rgb(12 12 13 / 10%);
+}
 
-/* In @layer utilities, JIT generates responsive/state variants on demand for
- * classes actually used (e.g. `md:shadow-big`, `focus:outline`), which replaces
- * the deprecated @responsive / @variants directives. */
-@layer utilities {
-  .shadow-light {
-    box-shadow: 0 0 8px 0 rgb(12 12 13 / 10%);
-  }
+@utility shadow-big {
+  box-shadow: 0 12px 18px 2px rgb(34 0 51 / 4%),
+    0 6px 22px 4px rgb(7 48 114 / 12%), 0 6px 10px -4px rgb(14 13 26 / 12%);
+}
 
-  .shadow-big {
-    box-shadow: 0 12px 18px 2px rgb(34 0 51 / 4%),
-      0 6px 22px 4px rgb(7 48 114 / 12%), 0 6px 10px -4px rgb(14 13 26 / 12%);
-  }
+/* Tailwind 4 has a built-in `outline` utility, and its `outline-style` comes
+ * after ours. Set the variable it reads so it stays dotted. */
+@utility outline {
+  --tw-outline-style: dotted;
 
-  .outline {
-    outline: 1px dotted grey;
-  }
+  outline: 1px dotted grey;
+}
+
+/* tailwind.config.js has a `default` key under both borderWidth and borderColor.
+ * Tailwind 3 merged them into one `border-default` class, width and colour.
+ * Tailwind 4 resolves the name to the colour only, so add the width back. */
+@utility border-default {
+  border-width: 1px;
 }
 
 .word-break-all {

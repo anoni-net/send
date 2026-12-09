@@ -23,11 +23,8 @@ const colors = {
 };
 
 module.exports = {
-  // tailwind 3 JIT scans `content` and generates only the classes it finds,
-  // which replaces the separate postcss-purgecss step. server/layout.js is
-  // included for the <noscript> block's classes (see the note that used to live
-  // in postcss.config.js).
-  content: ['./app/**/*.js', './server/layout.js'],
+  // The files Tailwind scans for class names are listed with @source in
+  // app/main.css, which loads this file with @config.
   theme: {
     colors: colors,
     screens: {
