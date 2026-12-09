@@ -58,6 +58,18 @@ const provideBuffer = new webpack.ProvidePlugin({
 // this is what lets us drop --openssl-legacy-provider from the Dockerfile.
 const hashFunction = 'xxhash64';
 
+// A plugins list replaces svgo's default preset, so only these two run. That
+// leaves the ids alone (the templates link to fragments such as #icon) and keeps
+// viewBox (without it the images stretch). svgo 2 took { name, active: false }
+// entries for cleanupIDs and removeViewBox to say the same; svgo 3 dropped
+// `active`, and an entry now runs the plugin.
+const svgoOptions = {
+  plugins: [
+    'convertStyleToAttrs', // for CSP, no unsafe-eval
+    'removeTitle' // for smallness
+  ]
+};
+
 // Each build is named so the webpack-dev-server 6 client in a page reacts only
 // to its own build: without a name the page sees the service worker's hash,
 // takes it for an update and reloads in a loop.
@@ -93,22 +105,7 @@ const serviceWorker = {
         use: [
           {
             loader: 'svgo-loader',
-            options: {
-              plugins: [
-                {
-                  name: 'removeViewBox',
-                  active: false // true causes stretched images
-                },
-                {
-                  name: 'convertStyleToAttrs',
-                  active: true // for CSP, no unsafe-eval
-                },
-                {
-                  name: 'removeTitle',
-                  active: true // for smallness
-                }
-              ]
-            }
+            options: svgoOptions
           }
         ]
       },
@@ -193,26 +190,7 @@ const web = {
         use: [
           {
             loader: 'svgo-loader',
-            options: {
-              plugins: [
-                {
-                  name: 'cleanupIDs',
-                  active: false
-                },
-                {
-                  name: 'removeViewBox',
-                  active: false // true causes stretched images
-                },
-                {
-                  name: 'convertStyleToAttrs',
-                  active: true // for CSP, no unsafe-eval
-                },
-                {
-                  name: 'removeTitle',
-                  active: true // for smallness
-                }
-              ]
-            }
+            options: svgoOptions
           }
         ]
       },
