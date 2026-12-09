@@ -135,12 +135,20 @@ const styleProblems = renderError
       }
 
       // A wholesale purge leaves a stylesheet that still loads but is nearly
-      // empty. The healthy build has ~245 rules; the floor only needs to be
-      // clear of that failure mode, not track the real number.
+      // empty. The healthy build has ~290 style rules; the floor only needs to
+      // be clear of that failure mode, not track the real number. Count them
+      // inside @layer, @media and @supports too: Tailwind 4 puts nearly
+      // everything in cascade layers, so the top level holds only ~45 rules.
       let rules = 0;
+      const countStyleRules = list => {
+        for (const rule of list) {
+          if (rule instanceof CSSStyleRule) rules++;
+          if (rule.cssRules) countStyleRules(rule.cssRules);
+        }
+      };
       for (const sheet of document.styleSheets) {
         try {
-          rules += sheet.cssRules.length;
+          countStyleRules(sheet.cssRules);
         } catch (e) {
           // cross-origin sheet, not ours
         }
