@@ -1,4 +1,5 @@
 const assets = require('../../common/assets');
+const devManifest = require('./devManifest');
 const routes = require('../routes');
 const pages = require('../routes/pages');
 const tests = require('../../test/frontend/routes');
@@ -17,7 +18,7 @@ module.exports = function(app, devServer) {
   wsapp.ws('/api/ws', require('../routes/ws'));
   wsapp.listen(8081, config.listen_address);
 
-  assets.setMiddleware(devServer.middleware);
+  assets.setManifestReader(devManifest(() => devServer.middleware));
   app.use(morgan('dev', { stream: process.stderr }));
   routes(app);
   tests(app);

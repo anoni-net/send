@@ -29,26 +29,21 @@ const instance = {
   setPrefix: setPrefix,
   get: getAsset,
   match: getMatches,
-  setMiddleware: function(middleware) {
-    function getManifest() {
-      return JSON.parse(
-        middleware.context.outputFileSystem.readFileSync(
-          middleware.getFilenameFromUrl('/manifest.json')
-        )
-      );
-    }
-    if (middleware) {
-      instance.get = function getAssetWithMiddleware(name) {
-        const m = getManifest();
-        return prefix + m[name];
-      };
-      instance.match = function matchAssetWithMiddleware(match) {
-        const m = getManifest();
-        return Object.keys(m)
-          .filter(k => match.test(k))
-          .map(k => prefix + m[k]);
-      };
-    }
+  // Development and test servers build into memory, so there is no
+  // dist/manifest.json to require. They pass a function that returns the
+  // current manifest (see server/bin/devManifest.js), read on every call
+  // because a rebuild changes the hashed names.
+  setManifestReader: function(getManifest) {
+    instance.get = function getAssetFromManifest(name) {
+      const m = getManifest();
+      return prefix + m[name];
+    };
+    instance.match = function matchAssetsFromManifest(match) {
+      const m = getManifest();
+      return Object.keys(m)
+        .filter(k => match.test(k))
+        .map(k => prefix + m[k]);
+    };
   }
 };
 
