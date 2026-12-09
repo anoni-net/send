@@ -8,7 +8,8 @@ const { version } = pkg;
 import { downloadStream } from './api';
 import { transformStream } from './streams';
 import Zip from './zip';
-import contentDisposition from 'content-disposition';
+import { basename } from 'path';
+import { create as contentDisposition } from 'content-disposition';
 
 const map = new Map();
 // The map is shared by every tab on this origin and lives as long as the worker
@@ -101,7 +102,11 @@ async function decryptStream(id) {
     );
 
     const headers = {
-      'Content-Disposition': contentDisposition(file.filename),
+      // content-disposition 2 stopped reducing the name to its last path
+      // segment. The filename comes from the uploader's metadata, and a client
+      // other than ours can put a `/` in it, so keep doing that here: the
+      // download is named after the last segment, as it was before.
+      'Content-Disposition': contentDisposition(basename(file.filename)),
       'Content-Type': type,
       'Content-Length': size
     };
