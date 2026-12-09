@@ -126,11 +126,14 @@ export default [
       'mocha/no-mocha-arrows': 'error',
       'mocha/no-nested-tests': 'error',
       'mocha/no-pending-tests': 'error',
-      'mocha/no-return-and-callback': 'warn',
+      // eslint-plugin-mocha v12 renamed three rules: no-return-and-callback,
+      // no-setup-in-describe and no-hooks-for-single-case. Same settings as
+      // before under the new names.
+      'mocha/no-return-and-done': 'warn',
       // `no-skipped-tests` was removed in eslint-plugin-mocha v11; the skipped
       // case is covered by `no-pending-tests` above.
-      'mocha/no-setup-in-describe': 'off',
-      'mocha/no-hooks-for-single-case': 'off',
+      'mocha/no-setup-in-suite': 'off',
+      'mocha/no-hooks-for-single-child': 'off',
 
       'no-console': 'off'
     }
