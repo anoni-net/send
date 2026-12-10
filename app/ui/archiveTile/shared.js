@@ -58,7 +58,7 @@ function archiveDetails(translate, archive) {
         ontoggle="${toggled}"
       >
         <summary
-          class="flex items-center link-primary text-sm cursor-pointer outline-none"
+          class="flex items-center link-primary text-sm cursor-pointer outline-hidden"
         >
           <svg
             class="fill-current w-4 h-4 mr-1"

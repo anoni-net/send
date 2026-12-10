@@ -1,11 +1,202 @@
-@tailwind base;
+/* Tailwind scans only the sources listed here: source(none) turns off its
+ * automatic detection, which would otherwise depend on what else is in the
+ * checkout or the Docker build context. server/layout.js holds the <noscript>
+ * block. */
+@import 'tailwindcss' source(none);
 
-html {
-  line-height: 1.15;
+@source './**/*.js';
+@source '../server/layout.js';
+
+/* Tailwind's namespace resets (`--color-*`), the colour name that has to match
+ * the class `primary_accent`, and font family names do not fit these two
+ * rules. */
+/* stylelint-disable custom-property-pattern, value-keyword-case */
+
+/* The colours. `inline` writes the values into the utilities, and `reference`
+ * keeps Tailwind from also declaring them as variables on :root. That matters
+ * for `primary` and `primary_accent`: server/layout.js sets --color-primary
+ * and --color-primary-accent at run time from the instance's settings, and
+ * this stylesheet reads them in var(), which would otherwise make Tailwind
+ * emit `--color-primary: var(--color-primary)` under the same name. */
+@theme inline reference {
+  /* colors */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-primary: var(--color-primary);
+  --color-primary_accent: var(--color-primary-accent);
+  --color-black: #000;
+  --color-grey-90: #0c0c0d;
+  --color-grey-80: #2a2a2e;
+  --color-grey-70: #38383d;
+  --color-grey-60: #4a4a4f;
+  --color-grey-50: #737373;
+  --color-grey: #b1b1b3;
+  --color-grey-40: #b1b1b3;
+  --color-grey-30: #d7d7db;
+  --color-grey-banner: #f0f0f4;
+  --color-grey-transparent: hsl(250deg 13% 9% / 20%);
+  --color-grey-20: #ededf0;
+  --color-grey-10: #f9f9fa;
+  --color-white: #fff;
+  --color-cloud: rgb(255 255 255 / 80%);
+  --color-violet: hsl(258deg 57% 35%);
 }
 
-@tailwind components;
+/* The rest of the theme, from the old tailwind.config.js. Each `--x-*:
+ * initial` drops Tailwind's defaults for that namespace, so only these values
+ * exist. */
+@theme inline {
+  /* screens */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
 
+  /* fontFamily */
+  --font-*: initial;
+  --font-sans: Inter, system-ui, BlinkMacSystemFont, -apple-system, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+  --font-serif: Constantia, Lucida Bright, Lucidabright, Lucida Serif, Lucida, DejaVu Serif, Bitstream Vera Serif, Liberation Serif, Georgia, serif;
+  --font-mono: Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+
+  /* fontSize */
+  --text-*: initial;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  /* fontWeight */
+  --font-weight-*: initial;
+  --font-weight-hairline: 100;
+  --font-weight-thin: 200;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+
+  /* lineHeight */
+  --leading-*: initial;
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-loose: 1.75;
+
+  /* letterSpacing */
+  --tracking-*: initial;
+  --tracking-tight: -0.05em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+
+  /* borderRadius */
+  --radius-*: initial;
+  --radius-none: 0;
+  --radius-sm: .125rem;
+  --radius-default: .25rem;
+  --radius-lg: .5rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  /* boxShadow */
+  --shadow-*: initial;
+  --shadow-default: 0 2px 4px 0 rgb(0 0 0 / 10%);
+  --shadow-md: 0 4px 8px 0 rgb(0 0 0 / 12%), 0 2px 4px 0 rgb(0 0 0 / 8%);
+  --shadow-lg: 0 15px 30px 0 rgb(0 0 0 / 11%), 0 5px 15px 0 rgb(0 0 0 / 8%);
+  --shadow-inner: inset 0 2px 4px 0 rgb(0 0 0 / 6%);
+  --shadow-outline: 0 0 0 3px rgb(52 144 220 / 50%);
+  --shadow-none: none;
+  --shadow-cloud: 0 0 5rem 5rem white;
+  --shadow-btn: inset 0 -6px 12px 0 rgb(0 70 144 / 25%), 0 4px 6px 0 rgb(34 0 51 / 4%), 0 1px 10px 0 rgb(7 48 114 / 12%), 0 2px 8px -1px rgb(14 13 26 / 8%);
+
+  /* maxWidth */
+  --container-*: initial;
+  --container-xs: 20rem;
+  --container-sm: 30rem;
+  --container-md: 40rem;
+  --container-lg: 50rem;
+  --container-xl: 60rem;
+  --container-2xl: 70rem;
+  --container-3xl: 80rem;
+  --container-4xl: 90rem;
+  --container-5xl: 100rem;
+
+  /* spacing (width, height, padding, margin) */
+  --spacing-0: 0;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --spacing-32: 8rem;
+  --spacing-48: 12rem;
+  --spacing-64: 16rem;
+  --spacing-128: 32rem;
+}
+
+/* stylelint-enable custom-property-pattern, value-keyword-case */
+
+/* `dark:` follows the system setting, as the `dark` screen in the old config did. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* Tailwind 3 applied `hover:` on any device. Tailwind 4 limits it to
+ * `@media (hover: hover)`; keep the old behaviour. */
+@custom-variant hover (&:hover);
+
+/* Tailwind 4 puts preflight, components and utilities in cascade layers, and
+ * CSS outside a layer beats every layer. The rules below sit in the layer that
+ * matches where they stood between the Tailwind 3 directives, so utilities
+ * still override them. */
+@layer base {
+  html {
+    line-height: 1.15;
+  }
+
+  /* Tailwind 3 preflight that Tailwind 4 changed: buttons get the pointer
+   * cursor, text fields keep the browser's background and the grey
+   * placeholder, and only buttons are made transparent. Tailwind 4 also zeroes
+   * every element's padding, which reaches <option> in the expiry selects. */
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: default;
+  }
+
+  input:where(:not([type='button'], [type='reset'], [type='submit'])),
+  select,
+  optgroup,
+  textarea {
+    background-color: revert;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  option {
+    padding: revert;
+  }
+}
+
+@layer components {
 :not(input) {
   user-select: none;
 }
@@ -281,7 +472,7 @@ select {
   background-repeat: no-repeat;
 }
 
-@screen md {
+@media (width >= 768px) {
   .main-header img {
     height: 48px;
     width: auto;
@@ -299,7 +490,7 @@ select {
   }
 }
 
-@screen dark {
+@media (prefers-color-scheme: dark) {
   body {
     @apply text-grey-10;
 
@@ -335,32 +526,47 @@ select {
     @apply bg-grey-90;
   }
 
-  @screen md {
+  @media (width >= 768px) {
     .main > section {
       @apply border-default;
       @apply border-grey-80;
     }
   }
 }
+}
 
-@tailwind utilities;
+/* End of @layer components. The rules above are not indented under it. A rule
+ * added below this point sits outside every layer and overrides all utilities. */
 
-/* In @layer utilities, JIT generates responsive/state variants on demand for
- * classes actually used (e.g. `md:shadow-big`, `focus:outline`), which replaces
- * the deprecated @responsive / @variants directives. */
-@layer utilities {
-  .shadow-light {
-    box-shadow: 0 0 8px 0 rgb(12 12 13 / 10%);
-  }
+/* @utility generates responsive and state variants for the classes actually
+ * used (e.g. `md:shadow-big`, `focus:outline`). */
+@utility shadow-light {
+  box-shadow: 0 0 8px 0 rgb(12 12 13 / 10%);
+}
 
-  .shadow-big {
-    box-shadow: 0 12px 18px 2px rgb(34 0 51 / 4%),
-      0 6px 22px 4px rgb(7 48 114 / 12%), 0 6px 10px -4px rgb(14 13 26 / 12%);
-  }
+@utility shadow-big {
+  box-shadow: 0 12px 18px 2px rgb(34 0 51 / 4%),
+    0 6px 22px 4px rgb(7 48 114 / 12%), 0 6px 10px -4px rgb(14 13 26 / 12%);
+}
 
-  .outline {
-    outline: 1px dotted grey;
-  }
+/* Tailwind 4 has a built-in `outline` utility, and its `outline-style` comes
+ * after ours. Set the variable it reads so it stays dotted. */
+@utility outline {
+  --tw-outline-style: dotted;
+
+  outline: 1px dotted grey;
+}
+
+/* The default border, 1px in grey-30. Tailwind 3 built it from a `default`
+ * key under borderWidth and borderColor; Tailwind 4 has no theme key for it. */
+@utility border-default {
+  border-width: 1px;
+  border-color: #d7d7db;
+}
+
+/* max-height has no theme namespace for named values in Tailwind 4. */
+@utility max-h-half-screen {
+  max-height: 50vh;
 }
 
 .word-break-all {
