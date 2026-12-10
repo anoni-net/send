@@ -30,6 +30,9 @@ CSS linter. No change to the wire protocol, the URL format, or the encryption.
 - The archive tile's `outline-none` becomes `outline-hidden`, Tailwind 4's
   name for the same transparent outline, which stays visible in forced-colours
   mode.
+- The homepage intro drops `md:pr-14`. The old theme had no spacing key 14, so
+  the class never generated anything. Tailwind 4 derives arbitrary spacing
+  steps and would have added 3.5rem of right padding.
 - **Browser support.** Tailwind 4's output relies on cascade layers and
   `@property`, plus two native nested rules. Every browser in the browserslist
   targets supports them (Chrome and Edge 157, Firefox ESR 153, Safari 27), and
