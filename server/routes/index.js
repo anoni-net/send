@@ -8,6 +8,7 @@ const language = require('../middleware/language');
 const pages = require('./pages');
 const clientConstants = require('../clientConstants');
 const RateLimiter = require('../ratelimit');
+const cspMiddleware = require('../csp');
 
 // express's `trust proxy` accepts a boolean, a hop count, or a list of trusted
 // addresses. TRUST_PROXY arrives as a string, so map the boolean and numeric
@@ -112,7 +113,7 @@ module.exports = function(app) {
       }
     };
 
-    app.use(helmet.contentSecurityPolicy(csp));
+    app.use(cspMiddleware(csp, config.deriveBaseUrl));
   }
 
   // no-store keeps pages and API responses out of any cache. no-transform is

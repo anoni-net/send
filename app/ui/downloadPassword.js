@@ -3,6 +3,17 @@ const html = require('nanohtml');
 module.exports = function(state, emit) {
   const fileInfo = state.fileInfo;
   const invalid = fileInfo.password === null;
+  // Interpolated as text: this page's URL fragment holds the decryption key.
+  const notice = state.WEB_UI.PASSWORD_NOTICE
+    ? html`
+        <p
+          id="password-notice"
+          class="w-full text-center text-sm text-grey-80 dark:text-grey-40 leading-normal"
+        >
+          ${state.WEB_UI.PASSWORD_NOTICE}
+        </p>
+      `
+    : '';
 
   const div = html`
     <div
@@ -59,6 +70,7 @@ module.exports = function(state, emit) {
       >
         ${invalid ? state.translate('passwordTryAgain') : ''}
       </label>
+      ${notice}
     </div>
   `;
 
