@@ -290,6 +290,15 @@ const conf = convict({
     default: '',
     env: 'SEND_DOWNLOAD_NOTICE_HTML'
   },
+  // Plain text under the password field of a protected link. A password is
+  // bound to the exact link it was set on, scheme and host included, so an
+  // operator serving the same files under two addresses (say https and an
+  // onion service) can use it to say which one a link has to be opened from.
+  password_notice: {
+    format: String,
+    default: '',
+    env: 'SEND_PASSWORD_NOTICE'
+  },
   ui_color_primary: {
     format: String,
     default: '#0a84ff',
