@@ -88,6 +88,11 @@ cosign verify ghcr.io/anoni-net/send:5.3.7 \
 
 Pin by digest (`@sha256:...`) in production so the tag cannot move under you.
 
+Running it needs a Redis server, set with `REDIS_HOST`. The image ships with the
+filesystem storage backend only; for S3 or Google Cloud Storage, build an image
+with the matching SDK added. [docs/docker.md](docs/docker.md) covers both, along
+with every setting.
+
 ## Verifying what you are running
 
 Send encrypts in the browser, so its protection rests on the JavaScript your
@@ -107,7 +112,12 @@ browser received being the JavaScript we published. That is checkable, and
 The original project README is preserved verbatim as
 [README.upstream.md](README.upstream.md). Full docs live under [docs/](docs/):
 [FAQ](docs/faq.md), [Encryption](docs/encryption.md), [Build](docs/build.md),
-[Docker](docs/docker.md).
+[Docker](docs/docker.md), [Deployment](docs/deployment.md), [AWS](docs/AWS.md),
+[Localization](docs/localization.md), [Takedowns](docs/takedowns.md).
+
+## Reporting a vulnerability
+
+Please report security issues privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License & attribution
 
@@ -204,6 +214,10 @@ cosign verify ghcr.io/anoni-net/send:5.3.7 \
 正式環境請用 digest（`@sha256:...`）固定版本，這樣 tag 就不會在你不知情的情況下
 被移動。
 
+執行時需要一台 Redis，用 `REDIS_HOST` 指定。映像只含檔案系統的儲存後端，要用 S3
+或 Google Cloud Storage 時，需要另外建置加上對應 SDK 的映像。兩者的做法與全部的
+設定見 [docs/docker.md](docs/docker.md)。
+
 ## 驗證你正在使用的東西
 
 Send 在瀏覽器裡加密，你的瀏覽器收到的 JavaScript 必須是我們發布的那一份，
@@ -221,7 +235,12 @@ Send 在瀏覽器裡加密，你的瀏覽器收到的 JavaScript 必須是我們
 原始專案的 README 原封不動保留在
 [README.upstream.md](README.upstream.md)。完整文件在 [docs/](docs/)：
 [常見問題](docs/faq.md)、[加密說明](docs/encryption.md)、[建置](docs/build.md)、
-[Docker](docs/docker.md)。
+[Docker](docs/docker.md)、[部署](docs/deployment.md)、[AWS](docs/AWS.md)、
+[在地化](docs/localization.md)、[下架處理](docs/takedowns.md)。
+
+## 回報漏洞
+
+安全性問題請照 [SECURITY.md](SECURITY.md) 私下回報。
 
 ## 授權與致謝
 
