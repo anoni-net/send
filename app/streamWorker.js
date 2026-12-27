@@ -15,21 +15,21 @@ const CONTROL_WAIT_MS = 4000;
 // a first visit the page was loaded before any worker existed, and `controller`
 // stays null until the worker's clients.claim() takes effect.
 export default function registerWorker(wait = CONTROL_WAIT_MS) {
-  const container = navigator.serviceWorker;
+  const workers = navigator.serviceWorker;
   return new Promise(resolve => {
     const settle = () => {
       clearTimeout(timer);
-      container.removeEventListener('controllerchange', settle);
-      resolve(!!container.controller);
+      workers.removeEventListener('controllerchange', settle);
+      resolve(!!workers.controller);
     };
     const timer = setTimeout(settle, wait);
-    if (container.controller) {
+    if (workers.controller) {
       settle();
     } else {
-      container.addEventListener('controllerchange', settle);
+      workers.addEventListener('controllerchange', settle);
     }
     // An async wrapper, because register() throws rather than rejects in some
     // private browsing modes.
-    (async () => container.register('/serviceWorker.js'))().catch(settle);
+    (async () => workers.register('/serviceWorker.js'))().catch(settle);
   });
 }
