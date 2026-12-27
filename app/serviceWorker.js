@@ -50,7 +50,12 @@ self.addEventListener('install', () => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim().then(precache));
+  // Only what has to happen before the worker takes over. The browser holds every
+  // request from a claimed page until this settles, so when precache() was part
+  // of it, one image that never arrived left the page empty for good. Seen on
+  // iOS Safari on the first visit. Images not cached here are cached on demand.
+  event.waitUntil(cleanCache().then(() => self.clients.claim()));
+  precache();
 });
 
 async function decryptStream(id) {
@@ -167,7 +172,6 @@ function errorStatus(e) {
 
 async function precache() {
   try {
-    await cleanCache();
     const cache = await caches.open(version);
     const images = assets.match(IMAGES);
     await cache.addAll(images);
@@ -178,11 +182,16 @@ async function precache() {
 }
 
 async function cleanCache() {
-  const oldCaches = await caches.keys();
-  for (const c of oldCaches) {
-    if (c !== version) {
-      await caches.delete(c);
+  try {
+    const oldCaches = await caches.keys();
+    for (const c of oldCaches) {
+      if (c !== version) {
+        await caches.delete(c);
+      }
     }
+  } catch (e) {
+    // an old cache left behind is only wasted space, so still take over
+    console.error(e);
   }
 }
 

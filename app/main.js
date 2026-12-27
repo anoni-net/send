@@ -8,29 +8,9 @@ import pasteManager from './pasteManager';
 import storage from './storage';
 import './main.css';
 import { getTranslator } from './locale';
+import registerWorker from './streamWorker';
 import Archive from './archive';
 import { setTranslate, locale } from './utils';
-
-// Resolve once a worker controls this page, or after the wait, whichever comes
-// first. Bounded rather than open-ended: if claim() never lands the caller falls
-// back to the non-streaming download, which is slower but works, instead of the
-// page hanging before it renders.
-const CONTROL_WAIT_MS = 4000;
-
-function controllingWorker() {
-  if (navigator.serviceWorker.controller) {
-    return Promise.resolve();
-  }
-  return new Promise(resolve => {
-    const done = () => {
-      clearTimeout(timer);
-      navigator.serviceWorker.removeEventListener('controllerchange', done);
-      resolve();
-    };
-    const timer = setTimeout(done, CONTROL_WAIT_MS);
-    navigator.serviceWorker.addEventListener('controllerchange', done);
-  });
-}
 
 (async function start() {
   const capabilities = await getCapabilities();
@@ -45,28 +25,6 @@ function controllingWorker() {
       return window.location.assign(`/unsupported/${reason}`);
     }
   }
-  if (capabilities.serviceWorker) {
-    try {
-      await navigator.serviceWorker.register('/serviceWorker.js');
-      await navigator.serviceWorker.ready;
-      // `ready` resolves on an active worker, which is not the same as one
-      // controlling this page. On a first visit the page was loaded before any
-      // worker existed, so navigator.serviceWorker.controller stays null until
-      // the worker's clients.claim() takes effect, and that is a separate
-      // asynchronous step. The streaming download path posts to `controller`
-      // directly, so arriving straight at a download link raced it: the user
-      // saw an error page for a good link, and retrying spent another download
-      // from the file's limit.
-      await controllingWorker();
-      if (!navigator.serviceWorker.controller) {
-        capabilities.streamDownload = false;
-      }
-    } catch (e) {
-      // continue but disable streaming downloads
-      capabilities.streamDownload = false;
-    }
-  }
-
   const translate = await getTranslator(locale());
   setTranslate(translate);
 
@@ -98,4 +56,21 @@ function controllingWorker() {
   app.use(dragManager);
   app.use(pasteManager);
   app.mount('body');
+
+  // After the page is up, and never awaited here, see streamWorker.js. It also
+  // has to stay after getTranslator: once the worker takes control, requests
+  // from this page are held until it has finished activating.
+  if (capabilities.serviceWorker) {
+    const controlled = registerWorker();
+    // Safari and mobile Firefox do not stream, so they have nothing to wait for.
+    if (capabilities.streamDownload) {
+      app.state.workerControls = controlled;
+      controlled.then(ok => {
+        if (!ok) {
+          capabilities.streamDownload = false;
+          app.emit('render');
+        }
+      });
+    }
+  }
 })();

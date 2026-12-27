@@ -92,11 +92,15 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 
-      - name: Install Playwright chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright chromium and webkit
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Frontend tests (mocha in chromium)
         run: npm run test:frontend
+
+      # WebKit too: the empty first page on iOS Safari does not happen in Chromium.
+      - name: First load with a slow or broken service worker (chromium, webkit)
+        run: npm run test:first-load
 
   # VERIFYING.md promises the build is reproducible: the same commit produces
   # byte-identical dist/ across Node versions. That was a point-in-time manual

@@ -237,11 +237,22 @@ export default class FileReceiver extends Emitter {
     }
   }
 
-  download(options) {
-    if (options.stream) {
-      return this.downloadStream(options.noSave);
+  // options.stream may be a promise: the service worker is set up in the
+  // background, and someone quick can press the button before it is ready. The
+  // state changes before waiting, so the button is gone and cannot be pressed
+  // twice.
+  async download(options) {
+    this.state = 'downloading';
+    this.cancelled = false;
+    this.downloadRequest = { cancel() {} };
+    const stream = await options.stream;
+    if (this.cancelled) {
+      this.downloadRequest = null;
+      throw new Error(0);
     }
-    return this.downloadBlob(options.noSave);
+    return stream
+      ? this.downloadStream(options.noSave)
+      : this.downloadBlob(options.noSave);
   }
 }
 

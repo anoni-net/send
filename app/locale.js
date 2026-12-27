@@ -1,4 +1,5 @@
 import { FluentBundle, FluentResource } from '@fluent/bundle';
+import { delay } from './utils';
 
 function makeBundle(locale, ftl) {
   const bundle = new FluentBundle(locale, { useIsolating: false });
@@ -6,12 +7,30 @@ function makeBundle(locale, ftl) {
   return bundle;
 }
 
+// The page stays empty until its strings are loaded, so one dropped connection
+// should not be the end of it. webpack forgets a chunk that failed to load, which
+// is what makes asking again work.
+async function retry(load, attempts = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      return await load();
+    } catch (e) {
+      if (i === attempts) {
+        throw e;
+      }
+      await delay(i * 500);
+    }
+  }
+}
+
 export async function getTranslator(locale) {
   const bundles = [];
-  const { default: en } = await import('../public/locales/en-US/send.ftl');
+  const { default: en } = await retry(() =>
+    import('../public/locales/en-US/send.ftl')
+  );
   if (locale !== 'en-US') {
-    const { default: ftl } = await import(
-      `../public/locales/${locale}/send.ftl`
+    const { default: ftl } = await retry(() =>
+      import(`../public/locales/${locale}/send.ftl`)
     );
     bundles.push(makeBundle(locale, ftl));
   }

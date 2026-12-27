@@ -152,7 +152,7 @@ export default [
 
   {
     // Command-line tooling: exiting with a status code and printing is the job.
-    files: ['scripts/**/*.js', 'test/frontend/runner.js'],
+    files: ['scripts/**/*.js', 'test/frontend/runner.js', 'test/frontend/first-load.js'],
     rules: {
       'n/hashbang': 'off',
       'n/no-process-exit': 'off',

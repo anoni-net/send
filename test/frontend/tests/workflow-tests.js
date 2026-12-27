@@ -127,6 +127,46 @@ describe('Upload / Download flow', function() {
     }
   });
 
+  it('waits for the worker when asked to stream before it is ready', async function() {
+    const fs = new FileSender();
+    const file = await fs.upload(archive);
+    for (const [ready, method] of [
+      [true, 'downloadStream'],
+      [false, 'downloadBlob']
+    ]) {
+      const fr = new FileReceiver({
+        secretKey: file.toJSON().secretKey,
+        id: file.id,
+        nonce: file.keychain.nonce,
+        requiresPassword: false
+      });
+      let used;
+      fr.downloadStream = async () => (used = 'downloadStream');
+      fr.downloadBlob = async () => (used = 'downloadBlob');
+      const dl = fr.download({ stream: Promise.resolve(ready) });
+      // the button must be gone while waiting, or it could be pressed twice
+      assert.equal(fr.state, 'downloading');
+      await dl;
+      assert.equal(used, method);
+    }
+  });
+
+  it('can cancel while waiting for the worker', async function() {
+    const fs = new FileSender();
+    const file = await fs.upload(archive);
+    const fr = new FileReceiver({
+      secretKey: file.toJSON().secretKey,
+      id: file.id,
+      nonce: file.keychain.nonce,
+      requiresPassword: false
+    });
+    let ready;
+    const dl = fr.download({ stream: new Promise(r => (ready = r)) });
+    fr.cancel();
+    ready(true);
+    await assert.rejects(dl, { message: '0' });
+  });
+
   it('can cancel the download', async function() {
     const fs = new FileSender();
     const file = await fs.upload(archive);
