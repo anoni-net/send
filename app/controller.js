@@ -241,7 +241,7 @@ export default function(state, emitter) {
     const links = openLinksInNewTab();
     try {
       const dl = state.transfer.download({
-        stream: state.capabilities.streamDownload
+        stream: state.capabilities.streamDownload && state.workerControls
       });
       render();
       await dl;
